@@ -50,7 +50,7 @@ const NavBar = () => {
                   <option value="" disable>Selecione una opcion</option>
                   <option value="/iniciosesion">Incio de sesion</option>
                   <option value="/registeruser">Crea una cuenta</option>
-                  <option value="/admin">Administrador</option>
+                  <option value="/loginadmin">Administrador</option>
                 </select>
               </div>
             </ul>
