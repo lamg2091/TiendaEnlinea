@@ -10,6 +10,7 @@ import Contacto from './page/Contacto'
 import InicioSesion from "./formularios/Inicio-sesion";
 import RegistroUser from './formularios/RegistroUser'
 import LoginAdmin from "./formularios/LoginAdmin";
+import FormNuevaPass from "./formularios/FormNuevaPass";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/iniciosesion" element={<InicioSesion/>}/>
         <Route path="/registeruser" element={<RegistroUser/>}/>
         <Route path="loginadmin" element={<LoginAdmin/>} />
+        <Route path="nuevaPass" element={<FormNuevaPass />} />
       </Routes>
       <Fotter />
     </>

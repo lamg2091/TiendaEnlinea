@@ -35,6 +35,9 @@ body{
     padding: 15px 25px;
     font-weight: 700;
     border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
 }
 .section-principal{
     display: flex;
@@ -141,6 +144,7 @@ body{
 .container-precio .precio{
     display: flex;
     align-items: center;
+    gap: 10px;
 }
 .input-precio{
     display: flex;
@@ -199,9 +203,15 @@ body{
 }
 .grid-producto{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 240px));
     gap: 20px;
     flex: 1;
+}
+.grid-producto > article:only-child{
+    width: 280px;
+    max-width: 100%;
+    height: auto;
+    justify-self: start;
 }
 .grid-producto article{
    margin-bottom: 20px;
@@ -219,8 +229,10 @@ body{
 }
 article h2{
     margin-top: 15px;
-    font-size: 1.2rem;
+    font-size: 1rem;
     margin-bottom: 5px;
+    color: grey;
+    font-weight:400;
 }
 article p{
     color: grey;
@@ -244,17 +256,19 @@ article button:hover{
 }
 article .descripcion{
     color: #333;
-    font-size: 1rem;
-    margin-bottom: 10px;
+    font-size: 0.9rem;
+    margin-block: 10px;
     display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  font-weight: 500;
 }
 .container-paginacion{
     display: flex;
-    align-items: center;
-    justify-content: space-evenly;
+    gap: 50px;
+   align-items: center;
+   justify-content: center;
 }
 .container-paginacion p{
     font-size: 1rem;
@@ -271,6 +285,15 @@ article .descripcion{
 .container-paginacion .icon-paginacion:hover{
     background-color: white;
     color: black;
+}
+.boton-paginacion{
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.boton-paginacion:disabled{
+    cursor: not-allowed;
+    opacity: 0.45;
 }
 /* Pega esto AL FINAL de tu archivo CSS */
 

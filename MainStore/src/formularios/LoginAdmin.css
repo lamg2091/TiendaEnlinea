@@ -1,0 +1,208 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+.container-login-admin{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.container-form{
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+}
+.container-form fieldset{
+    padding: 15px;
+    box-shadow: 2px 1px 2px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    border: 1px solid grey;
+    text-align: center;
+}
+.container-form legend{
+    text-align: center;
+    font-weight: bold;
+    text-transform: uppercase;
+     padding: 0 8px;
+     font-size: 0.9em;
+}
+.container-form .icon-register{
+    font-size: 100px;
+    margin-block: 20px;
+}
+.input-group{
+    position: relative;
+    width: 100%;
+}
+.input-group .icon-form{
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: grey;
+    pointer-events: none;
+}
+.show-password{
+    display: flex;
+    margin-top: 15px;
+    gap: 10px;
+}
+.show-password label{
+    font-size: 0.9em;
+    color: grey;
+}
+.btn-form{
+    width: 100%;
+    padding: 15px 20px;
+    margin-top: 15px;
+    background-color: #000;
+    color: black;
+    font-weight: bold;
+    color: white;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+    cursor: pointer;
+}
+.link-reset{
+    margin-top: 15px;
+    display: flex;
+}
+.link-reset span{
+    color: grey;
+    font-size: 0.9em;
+}
+.link-reset a{
+    margin-left: 10px;
+}
+.error{
+    font-size: 0.8em;
+    color: #f44;
+    margin-top: 0;
+}
+@media (min-width: 1200px) {
+    .container-form {
+        max-width: 550px;
+    }
+    .container-form fieldset {
+        padding: 25px;
+    }
+    .container-form legend {
+        font-size: 1.1em;
+    }
+    .container-form .icon-register {
+        font-size: 120px;
+    }
+    .btn-form {
+        padding: 18px 20px;
+        font-size: 1.05em;
+    }
+}
+
+/* ========== TABLETS (768px - 1024px) ========== */
+@media (max-width: 1024px) {
+    .container-form {
+        max-width: 480px;
+    }
+    .container-form .icon-register {
+        font-size: 90px;
+    }
+}
+
+/* Tablets en vertical */
+@media (max-width: 768px) {
+    .container-login-admin {
+        padding: 20px;
+    }
+    .container-form {
+        max-width: 440px;
+    }
+    .container-form fieldset {
+        padding: 20px;
+    }
+    .container-form .icon-register {
+        font-size: 80px;
+        margin-block: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container-login-admin {
+        padding: 15px;
+        align-items: flex-start;   
+        padding-top: 40px;
+        height: auto;
+        min-height: 100vh;
+    }
+    .container-form {
+        max-width: 100%;
+    }
+    .container-form fieldset {
+        padding: 12px;
+        box-shadow: 1px 1px 2px 2px rgba(0, 0, 0, 0.1);
+    }
+    .container-form legend {
+        font-size: 0.85em;
+    }
+    .container-form .icon-register {
+        font-size: 65px;
+        margin-block: 10px;
+    }
+    .input-group .icon-form {
+        top: 13px;
+        right: 12px;
+    }
+    .show-password label,
+    .link-reset span {
+        font-size: 0.85em;
+    }
+    .btn-form {
+        padding: 13px 15px;
+    }
+    .link-reset {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+}
+
+@media (max-width: 360px) {
+    .container-login-admin {
+        padding: 10px;
+        padding-top: 25px;
+    }
+    .container-form fieldset {
+        padding: 10px;
+        border-radius: 8px;
+    }
+    .container-form legend {
+        font-size: 0.8em;
+    }
+    .container-form .icon-register {
+        font-size: 55px;
+        margin-block: 8px;
+    }
+    .show-password label,
+    .link-reset span {
+        font-size: 0.8em;
+    }
+    .btn-form {
+        padding: 12px;
+        font-size: 0.9em;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .container-login-admin {
+        height: auto;
+        min-height: 100vh;
+        padding: 15px;
+    }
+    .container-form .icon-register {
+        font-size: 50px;
+        margin-block: 5px;
+    }
+}
+

@@ -1,8 +1,15 @@
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUserCircle, faLock, faEnvelope, faKey, faEye } from "@fortawesome/free-solid-svg-icons";
+import {
+  faUserCircle,
+  faLock,
+  faEnvelope,
+  faKey,
+  faEye,
+} from "@fortawesome/free-solid-svg-icons";
 import { useForm } from "react-hook-form";
 import "../formularios/RegisterUser.css";
+import Swal from "sweetalert2";
 
 const RegistroUser = () => {
   const [showPass, setShowPass] = useState(false);
@@ -18,7 +25,12 @@ const RegistroUser = () => {
 
   const onSubmit = ({ confirmPassword, ...data }) => {
     console.log(data);
-    alert("Datos enviados correctamente");
+    Swal.fire({
+      icon: "success",
+      title: "¡Enviado!",
+      text: "Datos enviados correctamente",
+      confirmButtonColor: "#000",
+    });
     reset();
   };
 
@@ -36,11 +48,15 @@ const RegistroUser = () => {
                 type="text"
                 id="nameUser"
                 placeholder="@luis2091"
-                {...register("nameUser", { required: "Este campo es obligatorio" })}
+                {...register("nameUser", {
+                  required: "Este campo es obligatorio",
+                })}
               />
               <FontAwesomeIcon icon={faUserCircle} className="icon-form" />
             </div>
-            {errors.nameUser && <p className="error">{errors.nameUser.message}</p>}
+            {errors.nameUser && (
+              <p className="error">{errors.nameUser.message}</p>
+            )}
           </div>
 
           <div className="group-form">
@@ -53,7 +69,8 @@ const RegistroUser = () => {
                 {...register("email", {
                   required: "Este campo es obligatorio",
                   pattern: {
-                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/,
+                    value:
+                      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/,
                     message: "Por favor ingrese un correo válido",
                   },
                 })}
@@ -78,7 +95,9 @@ const RegistroUser = () => {
               />
               <FontAwesomeIcon icon={faLock} className="icon-form" />
             </div>
-            {errors.password && <p className="error">{errors.password.message}</p>}
+            {errors.password && (
+              <p className="error">{errors.password.message}</p>
+            )}
           </div>
 
           <div className="group-form">
@@ -90,12 +109,15 @@ const RegistroUser = () => {
                 placeholder="****************"
                 {...register("confirmPassword", {
                   required: "Este campo es obligatorio",
-                  validate: (value) => value === password || "Las contraseñas no coinciden",
+                  validate: (value) =>
+                    value === password || "Las contraseñas no coinciden",
                 })}
               />
               <FontAwesomeIcon icon={faKey} className="icon-form" />
             </div>
-            {errors.confirmPassword && <p className="error">{errors.confirmPassword.message}</p>}
+            {errors.confirmPassword && (
+              <p className="error">{errors.confirmPassword.message}</p>
+            )}
           </div>
 
           <div className="show-pass">
@@ -105,12 +127,12 @@ const RegistroUser = () => {
               checked={showPass}
               onChange={() => setShowPass(!showPass)}
             />
-            <label htmlFor="show">
-              <FontAwesomeIcon icon={faEye} /> Mostrar contraseña
-            </label>
+            <label htmlFor="show">Mostrar contraseña</label>
           </div>
 
-          <button type="submit" className="btn-register">Regístrate</button>
+          <button type="submit" className="btn-register">
+            Regístrate
+          </button>
 
           <p className="text-fotter">&copy; MainStore</p>
         </fieldset>
