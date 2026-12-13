@@ -8,6 +8,8 @@ import {
   faArrowAltCircleRight,
 } from "@fortawesome/free-solid-svg-icons";
 import "../estilos/Producto.css";
+import { useCarrito } from "../context/CartContext";
+import Carrito from "../components/Carrito";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 
@@ -33,6 +35,7 @@ const Producto = () => {
   const [error, setError] = useState("");
   const [formFiltros, setFormFiltros] = useState(FiltroIniciales);
   const [paginaActual, setPaginaActual] = useState(1);
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
 
   const totalPaginas = Math.max(
     1,
@@ -135,6 +138,8 @@ const Producto = () => {
     };
     fetchProductos(filtrosActivos);
   };
+  const { totalUnidades, agregarAlCarrito } = useCarrito();
+
 
   return (
     <>
@@ -146,10 +151,15 @@ const Producto = () => {
               alt="logo empresa"
               style={{ width: "200px", backgroundColor: "black" }}
             />
-            <div className="cart">
-              <FontAwesomeIcon icon={faShoppingCart} className="icon-cart" />
-              <span>(0)</span>
-            </div>
+            <button
+              type="button"
+              className="cart"
+              onClick={() => setCarritoAbierto(true)}
+              aria-label={`Abrir carrito, ${totalUnidades} productos`}
+            >
+                <FontAwesomeIcon icon={faShoppingCart} className="icon-cart" />
+                <span>{totalUnidades}</span>
+            </button>
           </header>
 
           <main className="section-principal">
@@ -254,7 +264,12 @@ const Producto = () => {
                     <h2>{producto.nombre}</h2>
                     <p className="descripcion">{producto.descripcion}</p>
                     <p>$ {Number(producto.precio).toLocaleString('es-CO')}</p>
-                    <button type="button">Agregar al carrito</button>
+                    <button
+                      type="button"
+                      onClick={() => agregarAlCarrito(producto)}
+                    >
+                      Agregar al carrito
+                    </button>
                   </article>
                  ))}
               </div>
@@ -294,6 +309,10 @@ const Producto = () => {
           </main>
         </div>
       </div>
+      <Carrito
+        Abierto={carritoAbierto}
+        onCerrar={() => setCarritoAbierto(false)}
+      />
     </>
   );
 };
