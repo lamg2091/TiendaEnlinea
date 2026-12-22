@@ -10,6 +10,7 @@ import {
 import "../estilos/Producto.css";
 import { useCarrito } from "../context/CartContext";
 import Carrito from "../components/Carrito";
+import DetalleProductoModal from "../components/DetalleProductoModal";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 
@@ -27,6 +28,7 @@ const FiltroIniciales = {
   categorias: [],
   precioMax: "",
   precioMin: "",
+  talla: "",
 };
 
 const Producto = () => {
@@ -36,6 +38,10 @@ const Producto = () => {
   const [formFiltros, setFormFiltros] = useState(FiltroIniciales);
   const [paginaActual, setPaginaActual] = useState(1);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const [productoSeleccionado, setProductoSeleccionado] = useState(null);
+  const [tallasDisponibles, setTallasDisponibles] = useState([]);
+
+  const { totalUnidades, agregarAlCarrito } = useCarrito();
 
   const totalPaginas = Math.max(
     1,
@@ -64,7 +70,6 @@ const Producto = () => {
       if (filtros.buscar.trim()) {
         params.append("buscar", filtros.buscar.trim());
       }
-
       if (filtros.categorias.length > 0) {
         params.append("categorias", filtros.categorias.join(","));
       }
@@ -73,6 +78,9 @@ const Producto = () => {
       }
       if (filtros.precioMax !== "") {
         params.append("precio_max", filtros.precioMax);
+      }
+      if (filtros.talla) {
+        params.append("talla", filtros.talla);
       }
 
       const query = params.toString();
@@ -97,6 +105,49 @@ const Producto = () => {
   }, []);
 
   useEffect(() => {
+    let cancelado = false;
+
+    fetch(`${API_URL}/productos/tallas`)
+      .then(async (res) => {
+        if (!res.ok) return [];
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelado) return;
+
+        const lista = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.tallas)
+          ? data.tallas
+          : [];
+
+        const normalizadas = [
+          ...new Set(
+            lista
+              .flatMap((item) => {
+                const valor =
+                  typeof item === "string" ? item : item?.talla ?? "";
+                return String(valor)
+                  .split(",")
+                  .map((t) => t.trim().toUpperCase());
+              })
+              .filter(Boolean)
+          ),
+        ];
+
+        setTallasDisponibles(normalizadas);
+      })
+      .catch((err) => {
+        console.error("Error cargando tallas:", err);
+        if (!cancelado) setTallasDisponibles([]);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  useEffect(() => {
     fetchProductos(FiltroIniciales);
   }, [fetchProductos]);
 
@@ -114,6 +165,7 @@ const Producto = () => {
     const { name, value } = e.target;
     setFormFiltros((prev) => ({ ...prev, [name]: value }));
   };
+
   const aplicarFiltros = () => {
     const filtros = {
       ...formFiltros,
@@ -129,17 +181,22 @@ const Producto = () => {
       categorias: [],
       precioMax: "",
       precioMin: "",
+      talla: "",
     };
     setFormFiltros(filtrosIniciales);
     setPaginaActual(1);
-    const filtrosActivos = {
-      ...filtrosIniciales,
-      categorias: [],
-    };
-    fetchProductos(filtrosActivos);
+    fetchProductos(filtrosIniciales);
   };
-  const { totalUnidades, agregarAlCarrito } = useCarrito();
 
+  const manejarAgregarDesdeModal = (producto, talla, cantidad) => {
+    for (let i = 0; i < cantidad; i++) {
+      agregarAlCarrito({
+        ...producto,
+        talla,
+      });
+    }
+    setCarritoAbierto(true);
+  };
 
   return (
     <>
@@ -157,8 +214,8 @@ const Producto = () => {
               onClick={() => setCarritoAbierto(true)}
               aria-label={`Abrir carrito, ${totalUnidades} productos`}
             >
-                <FontAwesomeIcon icon={faShoppingCart} className="icon-cart" />
-                <span>{totalUnidades}</span>
+              <FontAwesomeIcon icon={faShoppingCart} className="icon-cart" />
+              <span>{totalUnidades}</span>
             </button>
           </header>
 
@@ -181,28 +238,53 @@ const Producto = () => {
                   }}
                 />
               </div>
+
               <h2 className="header-categoria">Categoría</h2>
               {CATEGORIAS.map((cat) => (
                 <div className="input-categoria" key={cat.id}>
-                <input type="checkbox"
-                   name={cat.id}
-                   id={cat.id}
-                   value={cat.id}
-                   checked={formFiltros.categorias.includes(cat.id)}
-                   onChange={manejarCategoria}
+                  <input
+                    type="checkbox"
+                    name={cat.id}
+                    id={cat.id}
+                    value={cat.id}
+                    checked={formFiltros.categorias.includes(cat.id)}
+                    onChange={manejarCategoria}
                   />
-                <label htmlFor={cat.id}>{cat.label}</label>
-              </div>
+                  <label htmlFor={cat.id}>{cat.label}</label>
+                </div>
               ))}
-             
+
               <div className="talla-producto">
-                <h2>Talla</h2>
+                <h2>Tallas:</h2>
                 <div className="tallas">
-                  <span>sx</span>
-                  <span>s</span>
-                  <span>m</span>
-                  <span>l</span>
-                  <span>lx</span>
+                  {tallasDisponibles.length > 0 ? (
+                    tallasDisponibles.map((talla) => {
+                      const activa = formFiltros.talla === talla;
+                      return (
+                        <button
+                          type="button"
+                          key={talla}
+                          label={`Filtrar por talla ${talla}`}
+                          className={activa ? "talla-activa" : ""}
+                          onClick={() => {
+                            const nuevaTalla =
+                              formFiltros.talla === talla ? "" : talla;
+                            const siguientesFiltros = {
+                              ...formFiltros,
+                              talla: nuevaTalla,
+                            };
+                            setFormFiltros(siguientesFiltros);
+                            setPaginaActual(1);
+                            fetchProductos(siguientesFiltros);
+                          }}
+                        >
+                          {tallasDisponibles.includes(talla) ? talla : "N/A"}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <span>Sin tallas en BD</span>
+                  )}
                 </div>
               </div>
 
@@ -221,7 +303,7 @@ const Producto = () => {
                     />
                   </div>
                   <div className="input-precio">
-                    <label htmlFor="precioMax">Precio minimo</label>
+                    <label htmlFor="precioMin">Precio minimo</label>
                     <input
                       type="number"
                       name="precioMin"
@@ -235,14 +317,16 @@ const Producto = () => {
               </div>
 
               <div className="btn-function">
-                <input type="button"
-                 value="Aplicar filtro"
-                 onClick={aplicarFiltros}
-                 />
-                <input type="button"
-                 value="Limpiar filtro"
-                 onClick={limpiarFiltros}
-                 />
+                <input
+                  type="button"
+                  value="Aplicar filtro"
+                  onClick={aplicarFiltros}
+                />
+                <input
+                  type="button"
+                  value="Limpiar filtro"
+                  onClick={limpiarFiltros}
+                />
               </div>
             </aside>
 
@@ -256,25 +340,43 @@ const Producto = () => {
               )}
 
               <div className="grid-producto">
-                {!cargando && 
-                 !error && 
-                 productosPaginados.map((producto)=> (
-                  <article className="card-producto" key={producto.id}>
-                    <img src={producto.imagen || '/images/accesorios.jpg'} alt={producto.nombre} />
-                    <h2>{producto.nombre}</h2>
-                    <p className="descripcion">{producto.descripcion}</p>
-                    <p>$ {Number(producto.precio).toLocaleString('es-CO')}</p>
-                    <button
-                      type="button"
-                      onClick={() => agregarAlCarrito(producto)}
-                    >
-                      Agregar al carrito
-                    </button>
-                  </article>
-                 ))}
+                {!cargando &&
+                  !error &&
+                  productosPaginados.map((producto) => (
+                    <article className="card-producto" key={producto.id}>
+                      <div className="img-producto">
+                        <img
+                          src={producto.imagen || "/images/accesorios.jpg"}
+                          alt={producto.nombre}
+                        />
+                      </div>
+                      <h2>{producto.nombre}</h2>
+                      <p className="descripcion">{producto.descripcion}</p>
+                      <p>$ {Number(producto.precio).toLocaleString("es-CO")}</p>
+                      <div className="buttonFuction">
+                        <button
+                          type="button"
+                          onClick={() => agregarAlCarrito(producto)}
+                        >
+                          <FontAwesomeIcon
+                            icon={faShoppingCart}
+                            className="icon-cart"
+                          />
+                          Agregar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-detalle"
+                          onClick={() => setProductoSeleccionado(producto)}
+                        >
+                          Ver detalles
+                        </button>
+                      </div>
+                    </article>
+                  ))}
               </div>
 
-               {!cargando && !error && productos.length > 0 && (
+              {!cargando && !error && productos.length > 0 && (
                 <div className="container-paginacion">
                   <button
                     type="button"
@@ -309,6 +411,14 @@ const Producto = () => {
           </main>
         </div>
       </div>
+
+      <DetalleProductoModal
+        producto={productoSeleccionado}
+        tallasCatalogo={tallasDisponibles}
+        onCerrar={() => setProductoSeleccionado(null)}
+        onAgregarAlCarrito={manejarAgregarDesdeModal}
+      />
+
       <Carrito
         Abierto={carritoAbierto}
         onCerrar={() => setCarritoAbierto(false)}

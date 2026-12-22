@@ -1,10 +1,17 @@
 import { pool } from "../db.js";
 
+const normalizarTalla = (talla) => {
+  if (typeof talla !== "string") return null;
+  const limpia = talla.trim().toUpperCase();
+  return limpia.length > 0 ? limpia : null;
+};
+
 export const obtenerProductos = async (req, res, next) => {
   try {
     const {
       seccion_id,
       categorias,
+      talla,
       buscar,
       precio_min,
       precio_max,
@@ -45,6 +52,22 @@ export const obtenerProductos = async (req, res, next) => {
       }
     }
 
+    if (talla && talla.trim()) {
+      const listaTallas = talla
+        .split(",")
+        .map((t) => t.trim().toUpperCase())
+        .filter(Boolean);
+
+      if (listaTallas.length > 0) {
+        params.push(listaTallas);
+        query += ` AND EXISTS (
+          SELECT 1
+          FROM unnest(string_to_array(UPPER(COALESCE(p.talla, '')), ',')) AS t_item
+          WHERE TRIM(t_item) = ANY($${params.length})
+        )`;
+      }
+    }
+
     if (buscar && buscar.trim()) {
       params.push(`%${buscar.trim()}%`);
       query += ` AND (p.nombre ILIKE $${params.length} OR p.descripcion ILIKE $${params.length})`;
@@ -53,7 +76,9 @@ export const obtenerProductos = async (req, res, next) => {
     if (precio_min !== undefined && precio_min !== "") {
       const precioMin = Number(precio_min);
       if (!Number.isFinite(precioMin) || precioMin < 0) {
-        return res.status(400).json({ mensaje: "El precio mínimo no es válido" });
+        return res
+          .status(400)
+          .json({ mensaje: "El precio mínimo no es válido" });
       }
       params.push(precioMin);
       query += ` AND p.precio >= $${params.length}`;
@@ -62,7 +87,9 @@ export const obtenerProductos = async (req, res, next) => {
     if (precio_max !== undefined && precio_max !== "") {
       const precioMax = Number(precio_max);
       if (!Number.isFinite(precioMax) || precioMax < 0) {
-        return res.status(400).json({ mensaje: "El precio máximo no es válido" });
+        return res
+          .status(400)
+          .json({ mensaje: "El precio máximo no es válido" });
       }
       params.push(precioMax);
       query += ` AND p.precio <= $${params.length}`;
@@ -98,8 +125,15 @@ export const obtenerProductos = async (req, res, next) => {
 
 export const crearProducto = async (req, res, next) => {
   try {
-    const { nombre, descripcion, precio, imagen, seccion_id, categoria_id } =
-      req.body;
+    const {
+      nombre,
+      descripcion,
+      precio,
+      imagen,
+      seccion_id,
+      categoria_id,
+      talla,
+    } = req.body;
 
     if (!nombre || precio === undefined || !seccion_id) {
       return res.status(400).json({
@@ -107,9 +141,11 @@ export const crearProducto = async (req, res, next) => {
       });
     }
 
+    const tallaNormalizada = normalizarTalla(talla);
+
     const { rows } = await pool.query(
-      `INSERT INTO productos (nombre, descripcion, precio, imagen, seccion_id, categoria_id)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO productos (nombre, descripcion, precio, imagen, seccion_id, categoria_id, talla)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
       [
         nombre.trim(),
@@ -118,6 +154,7 @@ export const crearProducto = async (req, res, next) => {
         imagen || "",
         seccion_id,
         categoria_id || null,
+        tallaNormalizada,
       ]
     );
 
@@ -130,7 +167,18 @@ export const crearProducto = async (req, res, next) => {
 export const actualizarProducto = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { nombre, descripcion, precio, imagen, seccion_id } = req.body;
+    const {
+      nombre,
+      descripcion,
+      precio,
+      imagen,
+      seccion_id,
+      categoria_id,
+      talla,
+    } = req.body;
+
+    const tieneTalla = Object.prototype.hasOwnProperty.call(req.body, "talla");
+    const tallaNormalizada = tieneTalla ? normalizarTalla(talla) : null;
 
     const { rows } = await pool.query(
       `UPDATE productos
@@ -138,10 +186,22 @@ export const actualizarProducto = async (req, res, next) => {
            descripcion = COALESCE($2, descripcion),
            precio = COALESCE($3, precio),
            imagen = COALESCE($4, imagen),
-           seccion_id = COALESCE($5, seccion_id)
-       WHERE id = $6
+           seccion_id = COALESCE($5, seccion_id),
+           categoria_id = COALESCE($6, categoria_id),
+           talla = CASE WHEN $7::boolean THEN $8 ELSE talla END
+       WHERE id = $9
        RETURNING *`,
-      [nombre, descripcion, precio, imagen, seccion_id, id]
+      [
+        nombre ?? null,
+        descripcion ?? null,
+        precio ?? null,
+        imagen ?? null,
+        seccion_id ?? null,
+        categoria_id ?? null,
+        tieneTalla,
+        tallaNormalizada,
+        id,
+      ]
     );
 
     if (rows.length === 0) {
@@ -149,6 +209,22 @@ export const actualizarProducto = async (req, res, next) => {
     }
 
     res.json(rows[0]);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const obtenerTallas = async (req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT DISTINCT UPPER(TRIM(t_item)) AS talla
+       FROM productos p
+       CROSS JOIN LATERAL unnest(string_to_array(COALESCE(p.talla, ''), ',')) AS t_item
+       WHERE TRIM(t_item) <> ''
+       ORDER BY talla ASC`
+    );
+
+    res.json(rows.map((fila) => fila.talla));
   } catch (error) {
     next(error);
   }

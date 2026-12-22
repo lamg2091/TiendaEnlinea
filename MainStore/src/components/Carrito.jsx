@@ -75,6 +75,7 @@ const Carrito = ({ Abierto, onCerrar }) => {
                   />
                   <div className="detalle-carrito">
                     <h3>{item.nombre}</h3>
+                    {item.talla && <p>Talla: {item.talla}</p>}
                     <p>
                       ${Number(item.precio).toLocaleString("es-CO")}
                     </p>
