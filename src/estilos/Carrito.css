@@ -1,0 +1,122 @@
+.carrito-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.carrito {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
+}
+
+.header-carrito {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ddd;
+}
+
+.header-carrito h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.25rem;
+}
+
+.cerrar-carrito,
+.controles-cantidad button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cerrar-carrito {
+  background: transparent;
+  font-size: 1.2rem;
+}
+
+.carrito-vacio {
+  margin: 24px 0;
+  color: #555;
+}
+
+.lista-carrito {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-carrito {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.item-carrito > img {
+  width: 64px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.detalle-carrito {
+  flex: 1;
+  min-width: 0;
+}
+
+.detalle-carrito h3 {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.controles-cantidad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.controles-cantidad button {
+  width: 28px;
+  height: 28px;
+  background: #eee;
+}
+
+.resumen-carrito {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.resumen-carrito > button {
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.resumen-carrito > button:first-of-type {
+  color: white;
+  background: #111;
+}

@@ -1,0 +1,268 @@
+/* Fondo oscuro y centrado del modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1500;
+}
+
+/* Caja principal del modal */
+.modal-detalle {
+    position: relative;
+    width: 100%;
+    max-width: 840px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+}
+
+/* Botón cerrar (X) */
+.modal-cerrar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #d4d4d4;
+    background-color: #ffffff;
+    color: #111111;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    z-index: 2;
+}
+
+.modal-cerrar:hover {
+    background-color: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+/* Distribución interna: imagen + información */
+.modal-detalle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: center;
+}
+
+.modal-detalle-imagen {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: #f5f5f5;
+}
+
+.modal-detalle-imagen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.modal-detalle-imagen:hover img {
+    transform: scale(1.05);
+}
+
+.modal-detalle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.modal-categoria {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: orangered;
+    letter-spacing: 0.06em;
+}
+
+.modal-detalle-info h2 {
+    font-size: 1.65rem;
+    color: #111111;
+    line-height: 1.2;
+}
+
+.modal-precio {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #222222;
+}
+
+.modal-descripcion {
+    color: #555555;
+    line-height: 1.55;
+    font-size: 0.95rem;
+}
+
+/* Bloques de talla y cantidad */
+.modal-bloque h3 {
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: #111111;
+}
+
+.modal-tallas {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.modal-talla-btn {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid #999999;
+    background-color: #ffffff;
+    color: #111111;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-talla-btn:hover:not(:disabled) {
+    border-color: #111111;
+}
+
+.modal-talla-btn.activa {
+    background-color: #111111;
+    color: #ffffff;
+    border-color: #111111;
+}
+
+.modal-talla-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+.modal-error-talla {
+    margin-top: 8px;
+    color: #c62828;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Selector de cantidad */
+.modal-cantidad {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #c0bcbce0;
+    border-radius: 999px;
+    padding: 6px 14px;
+}
+
+.modal-cantidad button {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background-color: transparent;
+    color: #111111;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.modal-cantidad button:hover:not(:disabled) {
+    background-color: #f2f2f2;
+}
+
+.modal-cantidad button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.modal-cantidad span {
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Botón principal de agregar en el modal */
+.modal-btn-agregar {
+    width: 100%;
+    padding: 14px 22px;
+    border-radius: 999px;
+    border: none;
+    background-color: #111111;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.modal-btn-agregar:hover:not(:disabled) {
+    background-color: orangered;
+}
+
+.modal-btn-agregar:disabled {
+    background-color: #9e9e9e;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+/* Botones dentro de las cards del catálogo (Producto.jsx) */
+.buttonFuction {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.buttonFuction button {
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-detalle {
+    background-color: transparent;
+    color: #111111;
+    border: 1px solid #111111;
+}
+
+.btn-detalle:hover {
+    background-color: #f3f3f3;
+    color: #111111;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .modal-detalle {
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .modal-detalle-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .modal-detalle-info h2 {
+        font-size: 1.35rem;
+    }
+}
